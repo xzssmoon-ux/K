@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ксюшенька ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Comfortaa:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    font-family:'Comfortaa', cursive;
+    overflow:hidden;
+    background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 50%, #ffdde1 100%);
+    transition: background 0.8s ease;
+    color:#4a2c3a;
+  }
+  .snowflake {
+    position:fixed; top:-10px;
+    color:#fff; opacity:0.85;
+    animation: fall linear infinite;
+    pointer-events:none;
+    z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+  .page {
+    position:absolute; inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    text-align:center;
+    z-index:2;
+  }
+  .page.active { display:flex; animation: fadeIn 0.7s ease; }
+  @keyframes fadeIn {
+    from { opacity:0; transform:scale(0.96); }
+    to { opacity:1; transform:scale(1); }
+  }
+  .card {
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(14px);
+    border-radius: 30px;
+    padding: 30px 24px;
+    max-width: 460px;
+    width:100%;
+    box-shadow: 0 12px 40px rgba(180,90,120,0.25);
+    border: 1px solid rgba(255,255,255,0.7);
+  }
+  .photo {
+    width: 190px; height: 190px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid #fff;
+    box-shadow: 0 8px 26px rgba(200,90,120,0.45);
+    margin-bottom: 22px;
+    transition: transform 0.5s ease;
+  }
+  .photo:hover { transform: scale(1.05) rotate(2deg); }
+  .compliment {
+    font-family:'Marck Script', cursive;
+    font-size: 1.9rem;
+    line-height:1.4;
+    color:#b3356b;
+    text-shadow: 0 2px 8px rgba(255,255,255,0.7);
+    margin-bottom: 22px;
+  }
+  h1, h2 {
+    font-family:'Marck Script', cursive;
+    color:#b3356b;
+    margin-bottom: 18px;
+    font-size: 2.1rem;
+    text-shadow: 0 2px 8px rgba(255,255,255,0.6);
+  }
+  p.question {
+    font-size:1.15rem;
+    line-height:1.5;
+    margin-bottom:18px;
+    color:#5a3044;
+    font-weight:700;
+  }
+  input[type="text"], textarea {
+    width:100%;
+    padding:14px 16px;
+    border-radius:16px;
+    border:2px solid #f3b6c8;
+    background: rgba(255,255,255,0.8);
+    font-family:'Comfortaa', cursive;
+    font-size:1rem;
+    outline:none;
+    transition: border 0.3s, box-shadow 0.3s;
+    resize:none;
+    min-height: 52px;
+  }
+  textarea { min-height: 110px; }
+  input:focus, textarea:focus {
+    border-color:#e26a8d;
+    box-shadow:0 0 14px rgba(226,106,141,0.45);
+  }
+  button {
+    font-family:'Comfortaa', cursive;
+    font-weight:700;
+    border:none;
+    border-radius:50px;
+    padding:14px 34px;
+    font-size:1rem;
+    cursor:pointer;
+    margin:10px 6px 0;
+    transition: transform 0.25s, box-shadow 0.25s, background 0.3s;
+    background: linear-gradient(135deg,#ff9eb5,#e26a8d);
+    color:#fff;
+    box-shadow: 0 6px 20px rgba(226,106,141,0.45);
+  }
+  button:hover { transform: translateY(-3px) scale(1.04); box-shadow:0 10px 26px rgba(226,106,141,0.6); }
+  button.ghost {
+    background: rgba(255,255,255,0.7);
+    color:#b3356b;
+    box-shadow: 0 6px 16px rgba(180,90,120,0.2);
+  }
+  button.ghost:hover { background:#fff; }
+  button.small {
+    padding:8px 20px;
+    font-size:0.85rem;
+  }
+  .error {
+    color:#c0392b;
+    font-size:0.95rem;
+    margin-top:12px;
+    font-weight:700;
+    min-height: 1.2em;
+  }
+  .admin-link {
+    position:fixed;
+    bottom:14px; left:50%;
+    transform:translateX(-50%);
+    font-size:0.72rem;
+    color:#a05a75;
+    opacity:0.65;
+    cursor:pointer;
+    z-index:10;
+    text-decoration:underline;
+    transition: opacity 0.3s;
+    user-select:none;
+  }
+  .admin-link:hover { opacity:1; }
+  /* admin panel */
+  .admin-page {
+    display:none;
+    position:fixed; inset:0;
+    background: linear-gradient(135deg,#fce4ec,#f8bbd0);
+    z-index:100;
+    overflow-y:auto;
+    padding:24px 16px;
+  }
+  .admin-page.active { display:block; }
+  .admin-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .admin-header h2 { margin:0; font-size:1.8rem; }
+  .user-card {
+    background:#fff;
+    border-radius:20px;
+    padding:18px 20px;
+    margin-bottom:16px;
+    box-shadow:0 6px 20px rgba(180,90,120,0.18);
+    text-align:left;
+  }
+  .user-card h3 {
+    font-family:'Comfortaa', cursive;
+    font-size:1rem;
+    color:#b3356b;
+    margin-bottom:8px;
+  }
+  .user-card .meta { font-size:0.78rem; color:#888; margin-bottom:10px; }
+  .user-card .answers { font-size:0.92rem; line-height:1.55; color:#4a2c3a; white-space:pre-wrap; word-break:break-word; }
+  .user-card .answers b { color:#b3356b; }
+  .heart {
+    position:fixed;
+    pointer-events:none;
+    font-size:22px;
+    z-index:50;
+    animation: heartFly 1.4s ease-out forwards;
+  }
+  @keyframes heartFly {
+    0% { transform: translate(0,0) scale(0.6); opacity:1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(var(--rot)); opacity:0; }
+  }
+  @media (max-width: 520px) {
+    .compliment { font-size:1.5rem; }
+    h1,h2 { font-size:1.7rem; }
+    .photo { width:150px; height:150px; }
+    .card { padding:24px 16px; }
+    button { padding:12px 24px; font-size:0.92rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Снег создаётся скриптом -->
+
+<!-- ===== ЭКРАНЫ ===== -->
+
+<!-- Комплименты 1-6 -->
+<div class="page active" id="p1">
+  <div class="card">
+    <img class="photo" src="https://i.ibb.co/CK5krXBt/IMG-20261208-093213-275.jpg" alt="Ксюша">
+    <div class="compliment">Твои глаза очень красивые) так и хочется смотреть на них вечно 😍</div>
+    <button onclick="next('p2')">Дальше 💕</button>
+  </div>
+</div>
+
+<div class="page" id="p2">
+  <div class="card">
+    <img class="photo" src="https://i.ibb.co/6dF3dHx/IMG-20261208-093213-811.jpg" alt="Ксюша">
+    <div class="compliment">Ты такая красивая) Не как не могу налюбоваться тобой 😍</div>
+    <button onclick="next('p3')">Дальше 💕</button>
+  </div>
+</div>
+
+<div class="page" id="p3">
+  <div class="card">
+    <img class="photo" src="https://i.ibb.co/8nPYJB3C/IMG-20261208-093213-595.jpg" alt="Ксюша">
+    <div class="compliment">Ксюшенька, твоя улыбка освещает всё вокруг) она просто волшебная ✨</div>
+    <button onclick="next('p4')">Дальше 💕</button>
+  </div>
+</div>
+
+<div class="page" id="p4">
+  <div class="card">
+    <img class="photo" src="https://i.ibb.co/VcM8L7PG/IMG-20261208-093213-301.jpg" alt="Ксюша">
+    <div class="compliment">У тебя такое доброе сердечко) с тобой тепло и уютно 🌸</div>
+    <button onclick="next('p5')">Дальше 💕</button>
+  </div>
+</div>
+
+<div class="page" id="p5">
+  <div class="card">
+    <img class="photo" src="https://i.ibb.co/cKwFC1bS/IMG-20261208-093213-492.jpg" alt="Ксюша">
+    <div class="compliment">Ты очень милая) каждая твоя деталь прекрасна 💖</div>
+    <button onclick="next('p6')">Дальше 💕</button>
+  </div>
+</div>
+
+<div class="page" id="p6">
+  <div class="card">
+    <img class="photo" src="https://i.ibb.co/8nPYJB3C/IMG-20261208-093213-595.jpg" alt="Ксюша">
+    <div class="compliment">Ксюша, ты как маленькое солнышко) рядом с тобой всегда светло ☀️</div>
+    <button onclick="next('p7')">Дальше 💕</button>
+  </div>
+</div>
+
+<!-- Страница 7: продолжить? -->
+<div class="page" id="p7">
+  <div class="card">
+    <h1>Хочешь продолжить дальше? 💌</h1>
+    <p class="question" style="font-weight:400;">Там будет ещё кое-что интересное…</p>
+    <button onclick="startQuestions()">Да 💕</button>
+    <button class="ghost" onclick="showNo()">Нет</button>
+    <div class="error" id="noText"></div>
+  </div>
+</div>
+
+<!-- Вопрос 1 -->
+<div class="page" id="q1">
+  <div class="card">
+    <h2>Где мы познакомились?</h2>
+    <input type="text" id="a1" placeholder="Напиши ответ…">
+    <button onclick="answer(1,'q2')">Дальше</button>
+    <div class="error" id="e1"></div>
+  </div>
+</div>
+
+<!-- Вопрос 2 -->
+<div class="page" id="q2">
+  <div class="card">
+    <h2>Какое у тебя о мне впечатление? (только честно)</h2>
+    <textarea id="a2" placeholder="Напиши ответ…"></textarea>
+    <button onclick="answer(2,'q3')">Дальше</button>
+    <div class="error" id="e2"></div>
+  </div>
+</div>
+
+<!-- Вопрос 3 -->
+<div class="page" id="q3">
+  <div class="card">
+    <h2>Сколько у тебя было парней?</h2>
+    <input type="text" id="a3" placeholder="Напиши ответ…">
+    <button onclick="answer(3,'q4')">Дальше</button>
+    <button class="ghost" onclick="skip(3,'q4')">Пропустить</button>
+    <div class="error" id="e3"></div>
+  </div>
+</div>
+
+<!-- Вопрос 4 -->
+<div class="page" id="q4">
+  <div class="card">
+    <h2>Ты кого-то любила по-настоящему?</h2>
+    <button onclick="answerYN('Да','q5')">Да</button>
+    <button class="ghost" onclick="answerYN('Нет','q5')">Нет</button>
+    <div class="error" id="e4"></div>
+  </div>
+</div>
+
+<!-- Вопрос 5 -->
+<div class="page" id="q5">
+  <div class="card">
+    <h2>Какой ты вопрос хочешь мне задать, но боишься?</h2>
+    <textarea id="a5" placeholder="Напиши ответ…"></textarea>
+    <button onclick="answer(5,'poem')">Дальше</button>
+    <div class="error" id="e5"></div>
+  </div>
+</div>
+
+<!-- Стих -->
+<div class="page" id="poem">
+  <div class="card" style="max-width:520px;">
+    <h2>Ксюшеньке 💕</h2>
+    <div class="compliment" style="font-size:1.5rem; text-align:left; line-height:1.55;">
+      Когда ты рядом и светло<br>
+      И на сердце так тепло.<br>
+      Улыбнёшься — день становится хорошим)<br>
+      Ничего не надо больше<br><br>
+
+      Любишь пить и любит смех<br>
+      Тебе всегда хватает всех<br>
+      С тобой уютно и легко<br>
+      Даже если далеко<br><br>
+
+      Пусть у тебя всё будет хорошо<br>
+      И жизни радостно, светло<br>
+      Чтобы чаще улыбалась<br>
+      Чтобы просто не грустила
+    </div>
+    <button onclick="next('finalThought')">Дальше 💌</button>
+  </div>
+</div>
+
+<!-- После стиха: что думает -->
+<div class="page" id="finalThought">
+  <div class="card">
+    <h2>Что ты думаешь после всего этого? 🌸</h2>
+    <textarea id="aFinal" placeholder="Напиши, что чувствуешь…"></textarea>
+    <button onclick="saveFinal()">Продолжить</button>
+    <div class="error" id="eFinal"></div>
+  </div>
+</div>
+
+<!-- Финал -->
+<div class="page" id="end">
+  <div class="card">
+    <h1>Спасибо, Ксюшенька 💖</h1>
+    <p class="question" style="font-weight:400;">Ты можешь отправить всё, что написала, мне в Telegram одним нажатием.</p>
+    <button onclick="sendTG()">Написать в ЛС 💬</button>
+  </div>
+</div>
+
+<!-- ===== АДМИН ПАНЕЛЬ ===== -->
+<div class="admin-page" id="adminLogin">
+  <div style="max-width:380px; margin:60px auto;">
+    <div class="card">
+      <h2>Админ-панель</h2>
+      <input type="password" id="adminPass" placeholder="Пароль…">
+      <button onclick="loginAdmin()">Войти</button>
+      <button class="ghost" onclick="closeAdmin()">Назад</button>
+      <div class="error" id="adminErr"></div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-page" id="adminPanel">
+  <div style="max-width:720px; margin:0 auto;">
+    <div class="admin-header">
+      <h2>Ответы Ксюши</h2>
+      <div>
+        <button class="small" onclick="renderAdmin()">Обновить</button>
+        <button class="small ghost" onclick="clearAll()">Очистить всё</button>
+        <button class="small ghost" onclick="closeAdmin()">Выйти</button>
+      </div>
+    </div>
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<!-- Ссылка для Ксюши внизу первой страницы -->
+<div class="admin-link" onclick="openAdmin()">для Ксюши 💌</div>
+
+<script>
+/* ================== СНЕГ ================== */
+function createSnow() {
+  const symbols = ['❄','❅','❆','✻','*','✦'];
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (6 + Math.random()*14) + 'px';
+    s.style.animationDuration = (7 + Math.random()*12) + 's';
+    s.style.animationDelay = (-Math.random()*15) + 's';
+    s.style.opacity = 0.4 + Math.random()*0.5;
+    document.body.appendChild(s);
+  }
+}
+createSnow();
+
+/* ================== СЕРДЕЧКИ ПРИ КЛИКЕ ================== */
+document.addEventListener('click', function(e) {
+  const emojis = ['💕','💖','🌸','✨','🎀','💗','😍','🩷'];
+  const count = 2 + Math.floor(Math.random()*3);
+  for (let i = 0; i < count; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left = (e.clientX - 10) + 'px';
+    h.style.top = (e.clientY - 10) + 'px';
+    h.style.setProperty('--dx', (Math.random()*160 - 80) + 'px');
+    h.style.setProperty('--dy', (-80 - Math.random()*120) + 'px');
+    h.style.setProperty('--rot', (Math.random()*90 - 45) + 'deg');
+    h.style.fontSize = (14 + Math.random()*16) + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1500);
+  }
+});
+
+/* ================== ФОНЫ ДЛЯ СТРАНИЦ ================== */
+const backgrounds = {
+  p1: 'linear-gradient(135deg,#ffdde1,#ee9ca7)',
+  p2: 'linear-gradient(135deg,#ffe0e9,#f8a5c2)',
+  p3: 'linear-gradient(135deg,#e0c3fc,#8ec5fc)',
+  p4: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)',
+  p5: 'linear-gradient(135deg,#ffecd2,#fcb69f)',
+  p6: 'linear-gradient(135deg,#ffdde1,#c9a7eb)',
+  p7: 'linear-gradient(135deg,#f8bbd0,#ce93d8)',
+  q1: 'linear-gradient(135deg,#a1c4fd,#c2e9fb)',
+  q2: 'linear-gradient(135deg,#fbc2eb,#a6c1ee)',
+  q3: 'linear-gradient(135deg,#ffecd2,#fcb69f)',
+  q4: 'linear-gradient(135deg,#d4fc79,#96e6a1)',
+  q5: 'linear-gradient(135deg,#f6d365,#fda085)',
+  poem: 'linear-gradient(135deg,#fbc2eb,#f8bbd0)',
+  finalThought: 'linear-gradient(135deg,#c2e9fb,#e0c3fc)',
+  end: 'linear-gradient(135deg,#ff9a9e,#fecfef)'
+};
+
+/* ================== НАВИГАЦИЯ ================== */
+let current = 'p1';
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  current = id;
+  document.body.style.background = backgrounds[id] || backgrounds.p1;
+  // сохраняем прогресс
+  const session = getSession();
+  session.lastPage = id;
+  session.seen = session.seen || [];
+  if (!session.seen.includes(id)) session.seen.push(id);
+  saveSession(session);
+  window.scrollTo(0,0);
+}
+function next(id) { show(id); }
+
+/* ================== СЕССИЯ И СОХРАНЕНИЕ ================== */
+const STORAGE_KEY = 'ksyusha_site_sessions';
+
+function getSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+function saveSessions(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+function getSession() {
+  let s = JSON.parse(sessionStorage.getItem('ksyusha_current') || 'null');
+  if (!s) {
+    s = {
+      id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+      started: new Date().toISOString(),
+      answers: {},
+      lastPage: 'p1',
+      seen: ['p1']
+    };
+    sessionStorage.setItem('ksyusha_current', JSON.stringify(s));
+    // добавляем в общий список
+    const all = getSessions();
+    all.push(JSON.parse(JSON.stringify(s)));
+    saveSessions(all);
+  }
+  return s;
+}
+function saveSession(s) {
+  sessionStorage.setItem('ksyusha_current', JSON.stringify(s));
+  const all = getSessions();
+  const idx = all.findIndex(x => x.id === s.id);
+  if (idx >= 0) all[idx] = JSON.parse(JSON.stringify(s));
+  else all.push(JSON.parse(JSON.stringify(s)));
+  saveSessions(all);
+}
+
+/* ================== ОТВЕТЫ ================== */
+function answer(num, nextId) {
+  const inp = document.getElementById('a' + num);
+  const val = inp.value.trim();
+  const err = document.getElementById('e' + num);
+  if (!val) {
+    err.textContent = 'Сначала ответь на вопрос)';
+    return;
+  }
+  err.textContent = '';
+  const s = getSession();
+  s.answers['q' + num] = val;
+  s.lastPage = nextId;
+  saveSession(s);
+  show(nextId);
+}
+function skip(num, nextId) {
+  const s = getSession();
+  s.answers['q' + num] = '(пропущено)';
+  s.lastPage = nextId;
+  saveSession(s);
+  show(nextId);
+}
+function answerYN(val, nextId) {
+  const s = getSession();
+  s.answers['q4'] = val;
+  s.lastPage = nextId;
+  saveSession(s);
+  show(nextId);
+}
+function startQuestions() {
+  const s = getSession();
+  s.continued = true;
+  saveSession(s);
+  show('q1');
+}
+function showNo() {
+  document.getElementById('noText').textContent = 'Ну ладно… но я всё равно оставлю это здесь для тебя 💌';
+}
+function saveFinal() {
+  const val = document.getElementById('aFinal').value.trim();
+  const err = document.getElementById('eFinal');
+  if (!val) { err.textContent = 'Напиши хоть что-нибудь, пожалуйста 🌸'; return; }
+  err.textContent = '';
+  const s = getSession();
+  s.answers.finalThought = val;
+  saveSession(s);
+  show('end');
+}
+
+/* ================== ОТПРАВКА В ТГ ================== */
+function sendTG() {
+  const s = getSession();
+  const a = s.answers;
+  const lines = [];
+  lines.push('Привет! Я с Дайвинчика ✨');
+  lines.push('');
+  lines.push('Мои ответы:');
+  lines.push('1. Где познакомились: ' + (a.q1 || '—'));
+  lines.push('2. Впечатление о тебе: ' + (a.q2 || '—'));
+  lines.push('3. Сколько было парней: ' + (a.q3 || '—'));
+  lines.push('4. Любила по-настоящему: ' + (a.q4 || '—'));
+  lines.push('5. Вопрос, который боюсь задать: ' + (a.q5 || '—'));
+  lines.push('После стиха: ' + (a.finalThought || '—'));
+  const text = encodeURIComponent(lines.join('\n'));
+  window.open('https://t.me/uwukf?text=' + text, '_blank');
+}
+
+/* ================== АДМИН ================== */
+function openAdmin() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('adminLogin').classList.add('active');
+}
+function closeAdmin() {
+  document.getElementById('adminLogin').classList.remove('active');
+  document.getElementById('adminPanel').classList.remove('active');
+  show(current || 'p1');
+}
+function loginAdmin() {
+  const pass = document.getElementById('adminPass').value;
+  const err = document.getElementById('adminErr');
+  if (pass === '1110') {
+    err.textContent = '';
+    document.getElementById('adminPass').value = '';
+    document.getElementById('adminLogin').classList.remove('active');
+    document.getElementById('adminPanel').classList.add('active');
+    renderAdmin();
+  } else {
+    err.textContent = 'Неверный пароль';
+  }
+}
+function renderAdmin() {
+  const list = document.getElementById('adminList');
+  const all = getSessions().slice().reverse();
+  if (!all.length) {
+    list.innerHTML = '<div class="user-card"><p>Пока никто не заходил.</p></div>';
+    return;
+  }
+  list.innerHTML = all.map(s => {
+    const d = new Date(s.started);
+    const dateStr = d.toLocaleString('ru-RU');
+    const a = s.answers || {};
+    return `<div class="user-card">
+      <h3>👤 Пользователь ${s.id.slice(-6)}</h3>
+      <div class="meta">Начал: ${dateStr} · Последняя страница: ${s.lastPage || '—'}</div>
+      <div class="answers">
+        <b>1. Где познакомились:</b> ${esc(a.q1 || '—')}<br>
+        <b>2. Впечатление:</b> ${esc(a.q2 || '—')}<br>
+        <b>3. Парней было:</b> ${esc(a.q3 || '—')}<br>
+        <b>4. Любила по-настоящему:</b> ${esc(a.q4 || '—')}<br>
+        <b>5. Боится спросить:</b> ${esc(a.q5 || '—')}<br>
+        <b>После стиха:</b> ${esc(a.finalThought || '—')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function esc(t) {
+  return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function clearAll() {
+  if (confirm('Удалить все сохранённые ответы?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem('ksyusha_current');
+    renderAdmin();
+  }
+}
+
+/* ================== СТАРТ ================== */
+(function init() {
+  const s = getSession();
+  // если пользователь уже проходил — можно вернуть на последнюю страницу (по желанию)
+  // show(s.lastPage || 'p1');
+  show('p1');
+})();
+</script>
+</body>
+      </html>
